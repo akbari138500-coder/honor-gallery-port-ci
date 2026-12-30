@@ -22,9 +22,8 @@ return v0
 .end method
 
 .method public static getDownloadCfgFile(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
-.locals 2
+.locals 1
 const/4 v0, 0x0
-new-array v0, v0, [Ljava/lang/String;
 return-object v0
 .end method
 

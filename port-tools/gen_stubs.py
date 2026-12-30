@@ -22,7 +22,7 @@ def real_has(cls, key, seen=None):
     return key in m or real_has(s, key, seen) or any(real_has(i, key, seen) for i in ifs)
 
 D = json.load(open(mj))
-STUB_PREFIX = ("Lcom/hihonor/android/", "Lcom/hihonor/libcore/", "Lcom/hihonor/secure/", "Lcom/obric/")
+STUB_PREFIX = ("Lcom/hihonor/android/", "Lcom/hihonor/libcore/", "Lcom/hihonor/secure/", "Lcom/obric/", "Lcom/hihonor/mcs/")
 # widgets referenced from layout XML that code never references
 XML_ONLY = ["Lcom/hihonor/android/widget/HwTextView;", "Lcom/hihonor/android/widget/HwToolbar;", "Lcom/hihonor/android/widget/ImageView;",
             "Lcom/hihonor/android/widget/ListView;", "Lcom/hihonor/android/widget/HnIconVectorDrawable;",
