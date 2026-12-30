@@ -3,7 +3,8 @@
 
 .method public static addHwFlags(Landroid/content/Intent;I)Landroid/content/Intent;
 .locals 2
-const/4 v0, 0x0
+new-instance v0, Landroid/content/Intent;
+invoke-direct {v0}, Landroid/content/Intent;-><init>()V
 return-object v0
 .end method
 

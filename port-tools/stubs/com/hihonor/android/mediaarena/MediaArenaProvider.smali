@@ -3,7 +3,8 @@
 
 .method public getAssetsType([Landroid/net/Uri;)Landroid/os/Bundle;
 .locals 2
-const/4 v0, 0x0
+new-instance v0, Landroid/os/Bundle;
+invoke-direct {v0}, Landroid/os/Bundle;-><init>()V
 return-object v0
 .end method
 

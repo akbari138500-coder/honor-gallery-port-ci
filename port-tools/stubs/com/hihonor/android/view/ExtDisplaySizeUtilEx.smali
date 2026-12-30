@@ -3,7 +3,8 @@
 
 .method public static getDisplaySafeInsets()Landroid/graphics/Rect;
 .locals 2
-const/4 v0, 0x0
+new-instance v0, Landroid/graphics/Rect;
+invoke-direct {v0}, Landroid/graphics/Rect;-><init>()V
 return-object v0
 .end method
 
