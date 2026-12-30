@@ -29,6 +29,14 @@ for d in "$W"/dex/classes*.dex; do
 done
 # 3. stub dex for missing Honor framework classes
 java -jar "$T/smali.jar" a "$R/port-tools/stubs" --api 35 -o "$W/stub.dex"
+# 4. Honor framework resources (androidhnext, pkg 0x02) embedded as a second resource package.
+#    Downloaded at build time from a public MagicOS 10 (Android 16) system dump; never committed.
+HNEXT_URL=${HNEXT_URL:-https://gitlab.com/Van-Firmware-Dumps/honor/HNPGT/-/raw/magic-user-16-BP2A.250605.031.A2-eng.root-test-keys-29305/system/system/framework/framework-res-hnext.apk}
+HNEXT_SHA=d2b93d7acf5825bdff32bad7334ee1691344e40dcd0b9a1eec9df1746805bc83
+HN=${HNEXT_APK:-$W/hnext.apk}
+[ -f "$HN" ] || for i in 1 2 3; do curl -fsSL --retry 3 -o "$HN" "$HNEXT_URL" && break; sleep 10; done
+echo "$HNEXT_SHA  $HN" | sha256sum -c -
+python3 "$R/port-tools/hnext.py" "$SRC" "$HN" "$W" "$T"
 python3 "$R/port-tools/assemble.py" "$SRC" "$W" "$W/unsigned.apk"
 "$ZA" -p -f 4 "$W/unsigned.apk" "$W/aligned.apk"
 if [ -z "$KS" ]; then
