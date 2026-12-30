@@ -27,3 +27,12 @@ const/4 v0, 0x0
 return-object v0
 .end method
 
+
+.method static constructor <clinit>()V
+.locals 1
+const-string v0, "/"
+sput-object v0, Lcom/hihonor/android/libcore/io/ExternalStorageFile;->separator:Ljava/lang/String;
+const/16 v0, 0x2f
+sput-char v0, Lcom/hihonor/android/libcore/io/ExternalStorageFile;->separatorChar:C
+return-void
+.end method

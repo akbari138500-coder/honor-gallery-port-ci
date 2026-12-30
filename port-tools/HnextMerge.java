@@ -19,6 +19,10 @@ public class HnextMerge { public static void main(String[] a) throws Exception {
   for (ResTableMapEntry b: bags) b.getValue().sort();
   System.out.printf("bags=%d ",bags.size());
   System.out.printf("remapped values=%d names=%d parents=%d files=%d%n",nv,nn,np,nf);
-  app.merge(hn); app.refresh(); app.writeBytes(new File(a[3]));
+  app.merge(hn);
+  // the app package must declare androidhnext as a library (build-time id 0x02), otherwise AssetManager2's
+  // DynamicRefTable(0x7f) has no mapping for 0x02 and every 0x7f -> 0x02 reference fails to resolve.
+  PackageBlock appPkg = app.getPackageBlockById(0x7f); LibraryInfo li = new LibraryInfo(); li.setId(0x02); li.setName("androidhnext"); appPkg.addLibraryInfo(li);
+  app.refresh(); app.writeBytes(new File(a[3]));
   Iterator<PackageBlock> it=app.getPackages(); while(it.hasNext()){PackageBlock p=it.next(); System.out.printf("pkg 0x%02x %s%n",p.getId(),p.getName());}
 } }
