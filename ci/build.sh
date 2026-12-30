@@ -15,15 +15,16 @@ python3 "$R/port-tools/patch_manifest.py" "$W/m.orig.xml" "$W/AndroidManifest.xm
   "@com.hihonor.gallery3d.provider.GallerySettingsProvider=com.android.gallery3d.provider.GallerySettingsProvider" \
   "@com.hihonor.gallery3d.provider.GallerySettingsSearchProvider=com.android.gallery3d.provider.GallerySettingsSearchProvider" \
   "^com.hihonor.gallery3d.provider.WidgetGalleryProvider=com.android.gallery3d.provider.WidgetGalleryProvider"
-# 2. dex string rewrite: authority string literals com.android.gallery3d.provider* -> com.hihonor.gallery3d.provider*
+# 2. dex string rewrite: every dotted com.android.gallery3d.provider (authorities, content:// URIs, field constants) -> com.hihonor.*
+#    (slash-form class descriptors are untouched; smali output equals the local build)
 (cd "$W/dex" && unzip -q "$SRC" 'classes*.dex')
 for d in "$W"/dex/classes*.dex; do
   grep -qa 'com\.android\.gallery3d\.provider' "$d" || continue
   b=$(basename $d .dex); s="$W/smali_$b"
   java -jar "$T/baksmali.jar" d "$d" -o "$s"
-  n=$(grep -rl '"com\.android\.gallery3d\.provider' "$s" | wc -l || true)
+  n=$(grep -rl 'com\.android\.gallery3d\.provider' "$s" | wc -l || true)
   [ "$n" -gt 0 ] || { rm -rf "$s"; continue; }
-  grep -rl '"com\.android\.gallery3d\.provider' "$s" | xargs sed -i 's/"com\.android\.gallery3d\.provider/"com.hihonor.gallery3d.provider/g'
+  grep -rl 'com\.android\.gallery3d\.provider' "$s" | xargs sed -i 's/com\.android\.gallery3d\.provider/com.hihonor.gallery3d.provider/g'
   java -jar "$T/smali.jar" a "$s" --api 35 -o "$W/patched_dex/$b.dex"; rm -rf "$s"; echo "rewrote $b ($n files)"
 done
 # 3. stub dex for missing Honor framework classes
