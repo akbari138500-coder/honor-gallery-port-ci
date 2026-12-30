@@ -39,11 +39,14 @@ def patch_xml(d):
                     struct.pack_into("<I", d, o + 16, pol[v][1]); n += 1
         p += sz
     return bytes(d), n
+CBI = (b"\x17\x17cubicBezierInterpolator\x00", b"\x12\x12linearInterpolator\x00" + b"\x00" * 5)
+def fix_interp(d):  # Honor-only <cubicBezierInterpolator> tag is unknown to AOSP -> crash; fall back to linear (same-size utf8 pool entry)
+    return d.replace(*CBI)
 tot = nf = 0
 for i in zh.infolist():
     if not i.filename.startswith("res/"): continue
     data = zh.read(i)
-    if i.filename.endswith(".xml"): data, k = patch_xml(data); tot += k
+    if i.filename.endswith(".xml"): data, k = patch_xml(data); tot += k; data = fix_interp(data)
     out = os.path.join(w, "hnx", "res/hnx/" + i.filename[4:]); os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "wb").write(data); nf += 1
 print(f"hnext: merged arsc, {nf} files, {tot} private-id patches in xml")
