@@ -22,13 +22,16 @@ SEQ=$(python3 "$R/port-tools/seqscan.py" "$W"/dex/classes*.dex | cut -d' ' -f1)
 for d in "$W"/dex/classes*.dex; do
   P=0; grep -qa 'com\.android\.gallery3d\.provider' "$d" && P=1
   Q=0; echo "$SEQ" | grep -qx "$d" && Q=1
-  [ $P = 1 ] || [ $Q = 1 ] || continue
+  M=0; grep -q "^$(basename $d .dex) " "$R/port-tools/member_adds.txt" && M=1
+  [ $P = 1 ] || [ $Q = 1 ] || [ $M = 1 ] || continue
   b=$(basename $d .dex); s="$W/smali_$b"
   java -jar "$T/baksmali.jar" d "$d" -o "$s"
   n=0; [ $P = 1 ] && n=$(grep -rl 'com\.android\.gallery3d\.provider' "$s" | wc -l || true)
   [ "$n" -gt 0 ] && grep -rl 'com\.android\.gallery3d\.provider' "$s" | xargs sed -i 's/com\.android\.gallery3d\.provider/com.hihonor.gallery3d.provider/g'
   # 2b. List.getFirst() & co. (API 35) -> static helper in the stub dex, so API 31-34 work too
   [ $Q = 1 ] && python3 "$R/port-tools/seqfix.py" "$s"
+  # 2c. no-op methods for newer Honor APIs the app calls on its own bundled compat classes
+  [ $M = 1 ] && python3 "$R/port-tools/memberfix.py" "$s" "$b"
   java -jar "$T/smali.jar" a "$s" --api 35 -o "$W/patched_dex/$b.dex"; [ -s "$W/patched_dex/$b.dex" ] || { echo "smali failed for $b"; exit 1; }; rm -rf "$s"; echo "rewrote $b (provider files: $n, seq: $Q)"
 done
 # 3. stub dex for missing Honor framework classes

@@ -1,0 +1,15 @@
+# dex class method [static] : members the app calls on its own bundled Honor compat classes that this build lacks (on Honor
+# phones the framework copy of these classes shadows the app copy). Added as no-op methods by memberfix.py.
+classes10 Lcom/hihonor/android/widget/HwToolbar; setContainerCallBack(Lcom/hihonor/android/widget/HwToolbar$ContainerCallBack;)V
+classes10 Lcom/hihonor/android/widget/HwToolbar; setStartContentDescription(Ljava/lang/CharSequence;)V
+classes10 Lcom/hihonor/android/widget/HwToolbar; setEndContentDescription(Ljava/lang/CharSequence;)V
+classes10 Lcom/hihonor/android/view/ViewEx; setMenuBlurEnabled(Landroid/view/View;Z)V static
+classes10 Lcom/hihonor/android/view/ViewEx; performHwHapticFeedback(Landroid/view/View;II)Z static
+classes10 Lcom/hihonor/android/widget/ActionBarEx; setSplitBackgroundDrawable(Lcom/hihonor/android/widget/HwToolbar;Landroid/graphics/drawable/Drawable;)V static
+classes10 Lcom/hihonor/android/widget/ActionBarEx; setDropdownBlurEnabled(Lcom/hihonor/android/widget/HwToolbar;Z)V static
+classes10 Lcom/hihonor/android/emcom/EmcomManagerEx; notifyAppInfo(Landroid/os/Bundle;)V static
+classes10 Lcom/hihonor/framework/common/NetworkUtil; getWifiRssi(Landroid/content/Context;)I static
+classes12 Lcom/hihonor/mcs/media/datasource/AVLocalSource; getHeaders()Ljava/util/Map;
+classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; getReportConfig()Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$DnsReportConfig;
+classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; getTencentDnsConfig()Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$TencentDnsConfig;
+classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; setTencentDnsConfig(Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$TencentDnsConfig;)Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig;
