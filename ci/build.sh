@@ -18,14 +18,18 @@ python3 "$R/port-tools/patch_manifest.py" "$W/m.orig.xml" "$W/AndroidManifest.xm
 # 2. dex string rewrite: every dotted com.android.gallery3d.provider (authorities, content:// URIs, field constants) -> com.hihonor.*
 #    (slash-form class descriptors are untouched; smali output equals the local build)
 (cd "$W/dex" && unzip -q "$SRC" 'classes*.dex')
+SEQ=$(python3 "$R/port-tools/seqscan.py" "$W"/dex/classes*.dex | cut -d' ' -f1)
 for d in "$W"/dex/classes*.dex; do
-  grep -qa 'com\.android\.gallery3d\.provider' "$d" || continue
+  P=0; grep -qa 'com\.android\.gallery3d\.provider' "$d" && P=1
+  Q=0; echo "$SEQ" | grep -qx "$d" && Q=1
+  [ $P = 1 ] || [ $Q = 1 ] || continue
   b=$(basename $d .dex); s="$W/smali_$b"
   java -jar "$T/baksmali.jar" d "$d" -o "$s"
-  n=$(grep -rl 'com\.android\.gallery3d\.provider' "$s" | wc -l || true)
-  [ "$n" -gt 0 ] || { rm -rf "$s"; continue; }
-  grep -rl 'com\.android\.gallery3d\.provider' "$s" | xargs sed -i 's/com\.android\.gallery3d\.provider/com.hihonor.gallery3d.provider/g'
-  java -jar "$T/smali.jar" a "$s" --api 35 -o "$W/patched_dex/$b.dex"; rm -rf "$s"; echo "rewrote $b ($n files)"
+  n=0; [ $P = 1 ] && n=$(grep -rl 'com\.android\.gallery3d\.provider' "$s" | wc -l || true)
+  [ "$n" -gt 0 ] && grep -rl 'com\.android\.gallery3d\.provider' "$s" | xargs sed -i 's/com\.android\.gallery3d\.provider/com.hihonor.gallery3d.provider/g'
+  # 2b. List.getFirst() & co. (API 35) -> static helper in the stub dex, so API 31-34 work too
+  [ $Q = 1 ] && python3 "$R/port-tools/seqfix.py" "$s"
+  java -jar "$T/smali.jar" a "$s" --api 35 -o "$W/patched_dex/$b.dex"; rm -rf "$s"; echo "rewrote $b (provider files: $n, seq: $Q)"
 done
 # 3. stub dex for missing Honor framework classes
 java -jar "$T/smali.jar" a "$R/port-tools/stubs" --api 35 -o "$W/stub.dex"

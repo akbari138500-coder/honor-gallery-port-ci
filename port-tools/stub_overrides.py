@@ -35,3 +35,5 @@ for root, _, fs in os.walk(d):
         if body:
             open(p, "w").write(s + "\n.method static constructor <clinit>()V\n.locals 1\n" + "\n".join(body) + "\nreturn-void\n.end method\n")
             print("clinit", f, len(body) // 2)
+# LivePhotoCore (com.motion.core, absent on non-Honor) is stubbed by gen_stubs (prefix added); report init failure
+patch("com/motion/core/LivePhotoCore.smali", "initCore(Landroid/content/Context;)I", ".locals 2\nconst/4 v0, -0x1\nreturn v0")
