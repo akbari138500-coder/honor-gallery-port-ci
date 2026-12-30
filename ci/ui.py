@@ -15,16 +15,17 @@ def dump(path="/tmp/ui.xml"):
     return ""
 def find(rx, x):
     pat = re.compile(rx, re.I)
-    for m in re.finditer(r'<node [^>]*>', x):
-        n = m.group(0)
-        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', n))
-        for k in ("text", "content-desc", "resource-id"):
-            v = attrs.get(k, "")
-            if v and (pat.fullmatch(v) if k != "resource-id" else pat.search(v.split("/")[-1])):
-                b = re.findall(r'\d+', attrs.get("bounds", ""))
-                if len(b) == 4:
-                    x1, y1, x2, y2 = map(int, b)
-                    if x2 > x1 and y2 > y1: return (x1 + x2) // 2, (y1 + y2) // 2, v
+    nodes = [dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(0))) for m in re.finditer(r'<node [^>]*>', x)]
+    # visible text / content-desc first; resource-id substring only as a fallback
+    for keys in (("text", "content-desc"), ("resource-id",)):
+        for attrs in nodes:
+            for k in keys:
+                v = attrs.get(k, "")
+                if v and (pat.fullmatch(v) if k != "resource-id" else pat.search(v.split("/")[-1])):
+                    b = re.findall(r'\d+', attrs.get("bounds", ""))
+                    if len(b) == 4:
+                        x1, y1, x2, y2 = map(int, b)
+                        if x2 > x1 and y2 > y1: return (x1 + x2) // 2, (y1 + y2) // 2, v
     return None
 cmd = sys.argv[1]
 if cmd == "dump": dump(sys.argv[2]); sys.exit(0)

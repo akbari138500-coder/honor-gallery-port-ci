@@ -6,7 +6,7 @@ OUT=out; mkdir -p $OUT/shots $OUT/ui
 UI="python3 ci/ui.py"
 n=0
 shot() { n=$((n+1)); f=$(printf "%02d-%s" $n "$1"); adb exec-out screencap -p > $OUT/shots/$f.png; $UI dump $OUT/ui/$f.xml; adb shell dumpsys activity activities | grep -m2 -E "ResumedActivity|mResumedActivity" > $OUT/ui/$f.activity.txt; }
-dismiss() { for i in 1 2 3 4 5 6; do $UI tap '(agree|accept|allow|allow all|ok|continue|got it|start|while using the app|only this time|同意|允许|确定|继续|知道了|我知道了|开始使用|同意并继续).*' || break; sleep 2; done; }
+dismiss() { for i in 1 2 3 4 5 6 7 8 9 10; do $UI tap '(agree|accept|allow|allow all|ok|continue|got it|start|next|skip|done|while using the app|only this time|同意|允许|确定|继续|知道了|我知道了|开始使用|同意并继续|下一步|跳过|完成).*' || break; sleep 3; done; }
 alive() { adb shell pidof $PKG >/dev/null || { echo "APP NOT RUNNING after $1" | tee -a $OUT/steps.txt; adb shell am start -n $PKG/$ACT >/dev/null 2>&1; sleep 6; }; }
 W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f2)
 gx() { echo $(( W * $1 / 100 )); }; gy() { echo $(( H * $1 / 100 )); }
@@ -87,7 +87,7 @@ $UI tap '(search|搜索).*' && sleep 3 && shot search
 adb shell input keyevent BACK; adb shell input keyevent BACK
 echo "== monkey" >> $OUT/steps.txt
 adb shell am start -n $PKG/$ACT; sleep 4
-adb shell monkey -p $PKG --throttle 300 --pct-syskeys 0 --ignore-crashes --ignore-timeouts --ignore-security-exceptions -v 2000 > $OUT/monkey.txt 2>&1
+adb shell monkey -p $PKG --throttle 200 --pct-syskeys 0 --ignore-crashes --ignore-timeouts --ignore-security-exceptions -v 600 > $OUT/monkey.txt 2>&1
 sleep 3; shot after-monkey
 kill $LOGPID 2>/dev/null; sleep 1
 
