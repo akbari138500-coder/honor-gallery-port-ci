@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""seqscan.py dex... : print dex files that call Java 21 SequencedCollection methods on List/ArrayList (absent before API 35)."""
+"""seqscan.py dex... : print dex files that call API 35-only members (SequencedCollection on List/ArrayList, Math.clamp, ...) rewritten by seqfix.py."""
 import struct, sys
 NAMES = {b"getFirst", b"getLast", b"removeFirst", b"removeLast", b"addFirst", b"addLast"}
-CLS = {b"Ljava/util/List;", b"Ljava/util/ArrayList;"}
+CLS = {b"Ljava/util/List;", b"Ljava/util/ArrayList;", b"Ljava/util/concurrent/CopyOnWriteArrayList;"}
+# other API 35 members rewritten to Lcom/hihonor/port/Api35Compat; by seqfix.py
+EXTRA = {(b"Ljava/util/HashMap;", b"newHashMap"), (b"Ljava/lang/Math;", b"clamp"), (b"Ljava/lang/Math;", b"ceilDiv"),
+         (b"Ljava/lang/CharSequence;", b"isEmpty"), (b"Landroid/graphics/Paint;", b"getFontMetricsForLocale"),
+         (b"Landroid/database/sqlite/SQLiteDatabase;", b"getLastInsertRowId"), (b"Landroid/graphics/Gainmap;", b"<init>")}
 def uleb(d, o):
     r = s = 0
     while True:
@@ -16,7 +20,8 @@ def hits(p):
     n = 0
     for i in range(mid_n):
         c, _, nm = struct.unpack_from("<HHI", d, mid_o + 8 * i)
-        if s(nm) in NAMES and s(struct.unpack_from("<I", d, tid_o + 4 * c)[0]) in CLS: n += 1
+        nn = s(nm); cc = s(struct.unpack_from("<I", d, tid_o + 4 * c)[0])
+        if (nn in NAMES and cc in CLS) or (cc, nn) in EXTRA: n += 1
     return n
 for p in sys.argv[1:]:
     k = hits(p)
