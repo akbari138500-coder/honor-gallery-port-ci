@@ -13,7 +13,8 @@ python3 "$R/port-tools/patch_manifest.py" "$W/m.orig.xml" "$W/AndroidManifest.xm
   "com.android.gallery3d.provider=com.hihonor.gallery3d.provider" \
   "@com.hihonor.gallery3d.provider.GalleryProvider=com.android.gallery3d.provider.GalleryProvider" \
   "@com.hihonor.gallery3d.provider.GallerySettingsProvider=com.android.gallery3d.provider.GallerySettingsProvider" \
-  "@com.hihonor.gallery3d.provider.GallerySettingsSearchProvider=com.android.gallery3d.provider.GallerySettingsSearchProvider"
+  "@com.hihonor.gallery3d.provider.GallerySettingsSearchProvider=com.android.gallery3d.provider.GallerySettingsSearchProvider" \
+  "^com.hihonor.gallery3d.provider.WidgetGalleryProvider=com.android.gallery3d.provider.WidgetGalleryProvider"
 # 2. dex string rewrite: authority string literals com.android.gallery3d.provider* -> com.hihonor.gallery3d.provider*
 (cd "$W/dex" && unzip -q "$SRC" 'classes*.dex')
 for d in "$W"/dex/classes*.dex; do

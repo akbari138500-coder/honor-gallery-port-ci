@@ -27,10 +27,17 @@ flags = struct.unpack("<I", b[spool+16:spool+20])[0]
 enc = "utf-8" if flags & 0x100 else "utf-16-le"
 term = b"\x00" if enc == "utf-8" else b"\x00\x00"
 for old, new in reps:
-    exact = old.startswith("@")
-    if exact: old = old[1:]
+    first = old.startswith("^")   # ^old=new : exact string, first pool entry only
+    if first: old = old[1:]
+    exact = first or old.startswith("@")
+    if old.startswith("@"): old = old[1:]
     assert len(old) == len(new)
     o, n = old.encode(enc), new.encode(enc)
     if exact: o, n = o + term, n + term
-    c = b.count(o); b[:] = b.replace(o, n); print(f"{old} -> {new}: {c}")
+    if first:
+        i = b.find(b"\x00" + o) if enc == "utf-16-le" else b.find(o)
+        assert i >= 0, old; i += 1 if enc == "utf-16-le" else 0
+        b[i:i+len(o)] = n; print(f"{old} -> {new}: first@{i}")
+    else:
+        c = b.count(o); b[:] = b.replace(o, n); print(f"{old} -> {new}: {c}")
 open(dst, "wb").write(b)
