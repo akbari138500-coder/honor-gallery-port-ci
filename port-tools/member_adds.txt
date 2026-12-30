@@ -13,3 +13,7 @@ classes12 Lcom/hihonor/mcs/media/datasource/AVLocalSource; getHeaders()Ljava/uti
 classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; getReportConfig()Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$DnsReportConfig;
 classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; getTencentDnsConfig()Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$TencentDnsConfig;
 classes12 Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig; setTencentDnsConfig(Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig$TencentDnsConfig;)Lcom/hihonor/hm/networkkit/strategies/DnsStrategy$DnsConfig;
+# The app's reflection wrapper (WrapperUtils.runCaller) finds stub classes by name but not their methods, then calls a null
+# Method -> NPE (opening a photo: ImmersionStyleWrapperUtils.getPrimaryColor). memberfix.py also makes runCaller catch
+# RuntimeException/LinkageError like its other reflection failures (returns Optional.empty()).
+classes9 Lcom/android/gallery3d/util/wrapper/WrapperUtils; CATCH-ALL

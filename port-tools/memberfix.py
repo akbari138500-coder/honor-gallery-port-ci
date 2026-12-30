@@ -7,6 +7,13 @@ for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "member_a
     if not p or p[0].startswith("#") or p[0] != dex: continue
     cls, m = p[1], p[2]; static = len(p) > 3
     f = os.path.join(d, cls[1:-1] + ".smali"); s = open(f).read()
+    if m == "CATCH-ALL":
+        k = ".catch Ljava/lang/NoSuchFieldException; {:try_start_4 .. :try_end_c} :catch_d"
+        if k in s and "Ljava/lang/RuntimeException; {:try_start_4" not in s:
+            s = s.replace(k, k + "\n    .catch Ljava/lang/RuntimeException; {:try_start_4 .. :try_end_c} :catch_d"
+                                  "\n    .catch Ljava/lang/LinkageError; {:try_start_4 .. :try_end_c} :catch_d", 1)
+            open(f, "w").write(s); n += 1
+        continue
     if f" {m}\n" in s: continue
     r = m[m.index(")") + 1:]
     if r == "V": body = "return-void"
