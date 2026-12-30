@@ -1,0 +1,51 @@
+name: emulator-test
+on:
+  push:
+  workflow_dispatch:
+env:
+  ORIG_URL: https://y8le.692657.com/com.hihonor.photos.153.0.0.722.apk
+  ORIG_SHA256: 8c925ed07007e84e6032b951da8b3dfefd50f50a93d747100b3cea5d935e5221
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Download original APK (not stored in repo)
+        run: |
+          mkdir -p out
+          for i in 1 2 3; do curl -fL --retry 3 -A "Mozilla/5.0" -o orig.apk "$ORIG_URL" && break; sleep 10; done
+          echo "$ORIG_SHA256  orig.apk" | sha256sum -c - | tee out/orig-sha.txt
+      - name: Build patched APK (CI debug key)
+        run: bash ci/build.sh orig.apk app.apk 2>&1 | tee out/build.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tools
+        run: which convert ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg)
+      - name: Emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 8G
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/test.sh
+      - name: Upload artifacts (screenshots + logs only, no APK)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-api${{ matrix.api }}
+          path: out/
